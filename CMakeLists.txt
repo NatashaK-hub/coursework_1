@@ -22,5 +22,6 @@ add_subdirectory(account)
 
 
 # Создание исполняемого файла и линковка
-add_executable(tests tests.cpp)
+add_executable(tests tests.cpp sqlite3.c)
 target_link_libraries(tests PRIVATE account)
+target_include_directories(tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

@@ -13,5 +13,6 @@ private:
 	std::string fam_name_;
 	std::string name_;
 	std::string patronymic_;
+	//или string?
 	unsigned int passport_ = 0;
 };

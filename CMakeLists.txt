@@ -20,8 +20,14 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_subdirectory(person)
 add_subdirectory(account)
 
+#для поддержки std::optional
+add_compile_definitions(SQLITE_ORM_OPTIONAL_SUPPORTED)
 
 # Создание исполняемого файла и линковка
 add_executable(tests tests.cpp sqlite3.c)
 target_link_libraries(tests PRIVATE account)
-target_include_directories(tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(tests PRIVATE 
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/structures
+    ${CMAKE_CURRENT_SOURCE_DIR}/database
+)

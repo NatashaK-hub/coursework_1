@@ -1,32 +1,24 @@
 #include <iostream>
 #include <string>
-#include "sqlite3.h" // Файл лежит в папке проекта
-#include "sqlite_orm.h" // Файл лежит в папке проекта
-
-using namespace sqlite_orm;
-
-struct User {
-    int id;
-    std::string name;
-};
+#include "structures.hpp"
+#include "database.hpp" // Подключаем наш файл с таблицами базы данных
 
 int main() {
+    // Настройка корректного отображения русского языка в консоли
     std::setlocale(LC_ALL, "Russian");
-    try {
-        auto storage = make_storage("my_project_db.sqlite",
-            make_table("users",
-                make_column("id", &User::id, primary_key().autoincrement()),
-                make_column("name", &User::name)
-            )
-        );
 
-        storage.sync_schema();
-        storage.insert(User{ -1, "Alex" });
+    // 1. Инициализируем базу данных. На диске создается (или открывается) файл "bank_system.db"
+    auto storage = initStorage("bank_system.db");
 
-        std::cout << "Ура! База данных успешно работает через CMake!" << std::endl;
-    }
-    catch (const std::exception& e) {
-        std::cerr << "Ошибка: " << e.what() << std::endl;
-    }
+    // 2. Встроенная функция автоматического обновления схемы (миграции) при каждом запуске!
+    // Она проверит ваши C++ структуры (User, Debit, CreditCard, Deposit) 
+    // и сама создаст или обновит таблицы в файле .db, не стирая старые данные.
+    storage.sync_schema();
+
+    std::cout << "[СИСТЕМА] База данных успешно подключена и обновлена при старте!" << std::endl;
+
+    // 3. Сюда позже добавим вызов главного меню:
+    // runMainMenu(storage);
+
     return 0;
 }

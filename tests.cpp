@@ -1,6 +1,5 @@
 #include <iostream>
 #include <string>
-#include "structures.hpp"
 #include "database.hpp" // Подключаем наш файл с таблицами базы данных
 
 int main() {

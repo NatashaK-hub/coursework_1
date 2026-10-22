@@ -1,4 +1,5 @@
 #pragma once
+//#include<std::optional>
 #include<sqlite_orm.h>
 #include "structures.hpp"
 
@@ -14,5 +15,55 @@ inline auto initStorage(const std::string& db_path) {
 			sqlite_orm::make_column("INN", &User::INN_),
 			sqlite_orm::make_column("snils", &User::snils_),
 			sqlite_orm::make_column("role", &User::role_),
-			sqlite_orm::make_column("password", &User::password_)));
+			sqlite_orm::make_column("password", &User::password_)),
+	    sqlite_orm::make_table("debit",
+			sqlite_orm::make_column("id", &Debit::id_,
+				sqlite_orm::primary_key().autoincrement()),
+			sqlite_orm::make_column("user_id", &Debit::user_id_),
+			sqlite_orm::make_column("balance", &Debit::balance_),
+			sqlite_orm::make_column("start_timestamp", &Debit::start_timestamp_),
+			sqlite_orm::make_column("end_timestamp", &Debit::end_timestamp_),
+			sqlite_orm::make_column("is_active", &Debit::is_active_),
+			sqlite_orm::foreign_key(&Debit::user_id_).references(&User::user_id_)),
+		sqlite_orm::make_table("deposit_conditions",
+			sqlite_orm::make_column("condition_id", &Deposit_condition::condition_id_,
+				sqlite_orm::primary_key().autoincrement()),
+			sqlite_orm::make_column("duration_days", &Deposit_condition::duration_days_),
+			sqlite_orm::make_column("rate_percent", &Deposit_condition::rate_percent_),
+			sqlite_orm::make_column("min_amount", &Deposit_condition::min_amount_),
+			sqlite_orm::make_column("name_condition", &Deposit_condition::name_condition_),
+			sqlite_orm::make_column("is_active", &Deposit_condition::is_active_)),
+		sqlite_orm::make_table("deposit",
+			sqlite_orm::make_column("id", &Deposit::id_,
+				sqlite_orm::primary_key().autoincrement()),
+			sqlite_orm::make_column("user_id", &Deposit::user_id_),
+			sqlite_orm::make_column("balance", &Deposit::balance_),
+			sqlite_orm::make_column("start_timestamp", &Deposit::start_timestamp_),
+			sqlite_orm::make_column("end_timestamp", &Deposit::end_timestamp_),
+			sqlite_orm::make_column("is_active", &Deposit::is_active_),
+			sqlite_orm::make_column("condition_id", &Deposit::condition_id_),
+			sqlite_orm::foreign_key(&Deposit::user_id_).references(&User::user_id_),
+			sqlite_orm::foreign_key(&Deposit::condition_id_).references(
+				&Deposit_condition::condition_id_)),
+		sqlite_orm::make_table("credit_conditions",
+		    sqlite_orm::make_column("condition_id", &Credit_condition::condition_id_,
+				sqlite_orm::primary_key().autoincrement()),
+			sqlite_orm::make_column("limit", &Credit_condition::limit_),
+			sqlite_orm::make_column("rate_percent", &Credit_condition::rate_percent_),
+			sqlite_orm::make_column("monthly_pay", &Credit_condition::monthly_pay_),
+			sqlite_orm::make_column("commission_percent", &Credit_condition::commission_percent),
+			sqlite_orm::make_column("name", &Credit_condition::name_condition_),
+			sqlite_orm::make_column("is_active", &Credit_condition::is_active_)),
+		sqlite_orm::make_table("credit",
+			sqlite_orm::make_column("id", &Credit::id_,
+				sqlite_orm::primary_key().autoincrement()),
+			sqlite_orm::make_column("user_id", &Credit::user_id_),
+			sqlite_orm::make_column("balance", &Credit::balance_),
+			sqlite_orm::make_column("start_timestamp", &Credit::start_timestamp_),
+			sqlite_orm::make_column("end_timestamp", &Credit::end_timestamp_),
+			sqlite_orm::make_column("is_active", &Credit::is_active_),
+			sqlite_orm::make_column("condition_id", &Credit::condition_id_),
+			sqlite_orm::foreign_key(&Credit::user_id_).references(&User::user_id_),
+			sqlite_orm::foreign_key(&Credit::condition_id_).references(
+				&Credit_condition::condition_id_)));
 }

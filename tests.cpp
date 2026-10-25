@@ -1,5 +1,7 @@
 #include <iostream>
 #include <string>
+#include <optional>
+#include "managers/user_manager.hpp"
 #include "database.hpp" // Подключаем наш файл с таблицами базы данных
 
 int main() {

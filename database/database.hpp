@@ -1,5 +1,5 @@
 #pragma once
-//#include<std::optional>
+#include<optional>
 #include<sqlite_orm.h>
 #include "structures.hpp"
 
@@ -13,7 +13,7 @@ inline auto initStorage(const std::string& db_path) {
 			sqlite_orm::make_column("patronymic", &User::patronymic_),
 			sqlite_orm::make_column("passport", &User::passport_),
 			sqlite_orm::make_column("INN", &User::INN_),
-			sqlite_orm::make_column("snils", &User::snils_),
+			sqlite_orm::make_column("email", &User::email_, sqlite_orm::unique()),
 			sqlite_orm::make_column("role", &User::role_),
 			sqlite_orm::make_column("password", &User::password_)),
 	    sqlite_orm::make_table("debit",

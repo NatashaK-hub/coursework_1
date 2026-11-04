@@ -1,7 +1,14 @@
 #pragma once
 #include <string>
 #include <cstdint>
-//#include <optional>
+#include <optional>
+
+enum class Error {
+	password_error,
+	user_not_found,
+	account_not_found,
+	amount_error
+};
 
 struct User {
 	int64_t user_id_ =0;
@@ -20,8 +27,8 @@ struct Debit {
 	int64_t user_id_ = 0;
 	int64_t balance_ =0;//в копейках
 	int64_t start_timestamp_ =0;
-	int64_t end_timestamp_ = 0;//счет открыт
-	//std::optional<std::int64_t> end_timestamp_ =std::nullopt;
+	//int64_t end_timestamp_ = 0;//счет открыт
+	std::optional<std::int64_t> end_timestamp_ =std::nullopt;
 	bool is_active_ = true;
 };
 
@@ -39,8 +46,8 @@ struct Deposit {
 	int64_t user_id_ = 0;
 	int64_t balance_=0;//в копейках
 	int64_t start_timestamp_=0;
-	int64_t end_timestamp_ = 0;//cчет открыт
-//	std::optional<int64_t> end_timestamp_ = std::nullopt;
+//	int64_t end_timestamp_ = 0;//cчет открыт
+	std::optional<int64_t> end_timestamp_ = std::nullopt;
 	bool is_active_ = true;
 	int condition_id_ =0;
 };
@@ -60,8 +67,8 @@ struct Credit {
 	int64_t user_id_ = 0;
 	int64_t balance_=0;//в копейках
 	int64_t start_timestamp_=0;
-	int64_t end_timestamp_ = 0;
-//  std::optional<int64_t> end_timestamp_ = std::nullopt;
+//	int64_t end_timestamp_ = 0;
+    std::optional<int64_t> end_timestamp_ = std::nullopt;
 	bool is_active_=true;
 	int condition_id_=0;
 };

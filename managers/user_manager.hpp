@@ -2,6 +2,7 @@
 #include<variant>
 #include "structures/structures.hpp"
 #include "database/database.hpp"
+#include <expected>
 
 
 class User_manager {
@@ -13,44 +14,22 @@ public:
 	}
 
 	//регистрация
+	//если такой юзер уже существует - отказ. Проверить почту, паспорт,ИНН,снилс
 	void sign_up(const User& user_1) {
 		storage_.insert(user_1);
 	}
 
 	//поймать в меню
-	User get_user(const std::string& email, const std::string& password) {
+	std::expected<User, Error> get_user(const std::string& email, const std::string& password) {
 		std::vector<User> user = storage_.get_all<User>(sqlite_orm::where(
 			sqlite_orm::c(&User::email_) == email));
 		if (user.size() == 0) {
-			throw std::invalid_argument("Такого пользователя не существует");
+			return std::unexpected(Error::user_not_found);
 		}
 		if (password != user[0].password_) {
-			throw std::domain_error("Неверный пароль");
+			return std::unexpected(Error::password_error);
 		}
-
 		return user[0];
-	}
-
-	int64_t get_id(const std::string& email, const std::string& password) {
-		return get_user(email, password).user_id_;
-	}
-
-	std::vector<std::variant<Debit, Credit, Deposit>> get_all_accounts(int64_t user_id) {
-		// 1. Создаем пустой вектор нужного типа
-
-		std::vector<std::variant<Debit, Credit, Deposit>> all_accounts;
-
-		storage_.get_all<Debit>(sqlite_orm::where(sqlite_orm::c(&Debit::user_id_) == user_id));
-
-		// 2. Создаем временный пустой объект (например, дебетовый счет)
-		Debit fake_debit;
-		// fake_debit.balance_ = 1000; // можно заполнить поле, если нужно для теста
-
-		// 3. Кладем его в вектор (variant сам поймет тип)
-		all_accounts.push_back(fake_debit);
-
-		// 4. Возвращаем вектор
-		return all_accounts;
 	}
 
 private:

@@ -1,20 +1,19 @@
 cmake_minimum_required(VERSION 3.20)
 project(coursework_1)
 
-# --- БЛОК СТАНДАРТА C++20 ---
-set(CMAKE_CXX_STANDARD 20)
+# --- БЛОК СТАНДАРТА C++23 ---
+set(CMAKE_CXX_STANDARD 23) # CMake сам подставит /std:c++23 для вашей Visual Studio 2022
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF) # Отключает нестандартные расширения компилятора
+set(CMAKE_CXX_EXTENSIONS OFF) 
 
 # Создаем исполняемый файл
 add_executable(tests tests.cpp sqlite3.c)
 
-# --- ГЛАВНОЕ ИСПРАВЛЕНИЕ ДЛЯ VISUAL STUDIO ---
-# Этот блок принудительно заставляет MSVC включить честный стандарт C++20
+# --- ИСПРАВЛЕНИЕ ДЛЯ СТРОГОГО СООТВЕТСТВИЯ СТАНДАРТУ ---
+# Флаг стандарта убран, оставлен только /permissive- для правильной работы IntelliSense
 if(MSVC)
     target_compile_options(tests PRIVATE 
-        /std:c++20     # Жестко включаем C++20 для тестов
-        /permissive-   # Включает строгую проверку соответствия стандарту (критично для IntelliSense)
+        /permissive-   # Включает строгую проверку соответствия стандарту
     )
 endif()
 

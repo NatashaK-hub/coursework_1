@@ -3,6 +3,7 @@
 #include <optional>
 #include "managers/user_manager.hpp"
 #include "database.hpp" // Подключаем наш файл с таблицами базы данных
+#include "menu/menu.hpp"
 
 int main() {
     // Настройка корректного отображения русского языка в консоли
@@ -17,6 +18,12 @@ int main() {
     storage.sync_schema();
 
     std::cout << "[СИСТЕМА] База данных успешно подключена и обновлена при старте!" << std::endl;
+
+    while (true){
+        show_menu();
+        get_variant(2);
+        break;
+    }
 
     // 3. Сюда позже добавим вызов главного меню:
     // runMainMenu(storage);

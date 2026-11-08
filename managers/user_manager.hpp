@@ -1,3 +1,4 @@
+#pragma once
 #include <optional>
 #include<variant>
 #include "structures/structures.hpp"
@@ -7,16 +8,36 @@
 
 class User_manager {
 public:
-	User_manager(const std::string& db)
-		:storage_(initStorage(db)) {
-		storage_.sync_schema();//false - сотрет при обновлении все данные
-		//storage_.sync_schema(true);//true - при обновлении не сотрет все данные
+	using StorageType = decltype(initStorage(""));
+	User_manager(StorageType& storage)
+		:storage_(storage) {
 	}
 
 	//регистрация
 	//если такой юзер уже существует - отказ. Проверить почту, паспорт,ИНН,снилс
-	void sign_up(const User& user_1) {
-		storage_.insert(user_1);
+	std::expected<int64_t, Error> sign_up_database(const User& user_1) {
+		try {
+			int64_t user_id = storage_.insert(user_1);
+			return user_id;
+		}
+		catch (const std::exception& err) {
+			std::string err_msg = err.what();
+			if (err_msg.find("UNIQUE") != std::string::npos) {
+				if (err_msg.find("email") != std::string::npos) {
+					return std::unexpected(Error::email_already_exists);
+				}
+				if (err_msg.find("INN") != std::string::npos) {
+					return std::unexpected(Error::INN_already_exists);
+				}
+				if (err_msg.find("passport") != std::string::npos) {
+					return std::unexpected(Error::passport_already_exists);
+				}
+			}
+			return std::unexpected(Error::database_error);
+		}
+		catch (...) {
+			return std::unexpected(Error::database_error);
+		}
 	}
 
 	//поймать в меню
@@ -33,6 +54,5 @@ public:
 	}
 
 private:
-	using StorageType = decltype(initStorage(""));
-	StorageType storage_;
+	StorageType& storage_;
 };

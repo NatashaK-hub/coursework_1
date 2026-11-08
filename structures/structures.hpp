@@ -7,10 +7,26 @@ enum class Error {
 	password_error,
 	user_not_found,
 	account_not_found,
-	amount_error
+	amount_error,
+	email_already_exists,
+	passport_already_exists,
+	INN_already_exists,
+	database_error
 };
 
 struct User {
+	User() = default;
+	User(const std::string& fam_name, const std::string& name, const std::string& patronymic, const std::string& passport,
+		const std::string& INN, const std::string& email, const std::string& password)
+		:family_name_(fam_name)
+		, name_(name)
+		, patronymic_(patronymic)
+		, passport_(passport)
+		, INN_(INN)
+		, email_(email)
+		, password_(password)
+	{ }
+
 	int64_t user_id_ =0;
 	std::string family_name_;
 	std::string name_;

@@ -5,10 +5,12 @@
 
 class Debit_manager {
 public:
-	Debit_manager(const std::string& db)
-		:storage_(initStorage(db))
+
+	using StorageType = decltype(initStorage(""));
+
+	Debit_manager(StorageType& storage)
+		:storage_(storage)
 	{
-		storage_.sync_schema();
 	}
 
 	~Debit_manager() = default;
@@ -46,6 +48,5 @@ public:
 	}
 
 private:
-	 using StorageType = decltype(initStorage(""));
-	 StorageType storage_;
+	 StorageType& storage_;
 };

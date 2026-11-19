@@ -22,7 +22,7 @@ int main() {
 
     Managers manager(storage);
 
-    show_menu();
+    show_auth_menu();
     int var = get_variant(2);
     if (var) {
        switch (var) {

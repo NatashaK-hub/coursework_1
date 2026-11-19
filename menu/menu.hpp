@@ -18,9 +18,9 @@ void clear_buffer() {
 	std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 }
 
-void show_menu() {
-	std::cout << "1. зарегистрироваться" << std::endl;
-	std::cout << "2. авторизоваться" << std::endl;
+void show_auth_menu() {
+	std::cout << "1 зарегистрироваться" << std::endl;
+	std::cout << "2 авторизоваться" << std::endl;
 	std::cout << "Выберите пункт" << std::endl;
 }
 
@@ -110,7 +110,7 @@ std::expected<int64_t, Error> sign_up_ui(Managers& manager) {
 			std::cout << "Пользователь с такими паспортными данными уже существует" << std::endl;
 			break;
 		case Error::database_error:
-			std::cout << "Системная ошибка" << std::endl;
+			std::cout << "Системная ошибка. Повторите попытку позже" << std::endl;
 			break;
 		}
 		return std::unexpected(us_id.error());
@@ -120,11 +120,41 @@ std::expected<int64_t, Error> sign_up_ui(Managers& manager) {
 	return us_id;
 }
 
-void show_menu_2() {
-	std::cout << "1. Посмотреть все мои счета" << std::endl;
-	std::cout << "2. Посмотреть все мои дебетовые счета" << std::endl;
-	std::cout << "3. Посмотреть все мои депозитные счета" << std::endl;
-	std::cout << "4. Перейти к дебетовым счетам" << std::endl;
-	std::cout << "5. Перейти к депозитным счетам" << std::endl;
-	std::cout << "6. Выйти" << std::endl;
+void show_main_menu() {
+	std::cout << "1 Посмотреть все мои счета" << std::endl;
+	std::cout << "2 Перейти к дебетовым счетам" << std::endl;
+	std::cout << "3 Перейти к депозитным счетам" << std::endl;
+	std::cout << "4 Открыть счет" << std::endl;
+	std::cout << "5 Выйти" << std::endl;
+	std::cout << "Выберите пункт" << std::endl;
+}
+
+void show_debit_acc_ui(Managers& managers, int64_t user_id) {
+	std::vector<Debit> result = managers.debit_m.get_all_debit_acc(user_id);
+	if (!result.empty()) {
+		std::cout << "Список Ваших дебетовых аккаунтов: " << std::endl;
+		return;
+	}
+	else {
+		std::cout << " У Вас пока нет дебетовых счетов" << std::endl;
+	}
+	for (size_t i = 0; i < result.size(); i++) {
+		std::cout << '\n';
+		std::cout << i + 1 << std::endl; 
+		std::cout << "id = " << result[i].id_ <<std::endl;
+		std::cout << "Баланс: " << result[i].balance_ / 100 << " руб. " << 
+	        result[i].balance_ % 100 << " коп." << std::endl;
+		if (result[i].end_timestamp_) {
+			std::cout << "[закрыт]" << std::endl;
+		}
+	}
+}
+
+
+void run_main_menu() {
+	clear_buffer();
+	int64_t var = get_variant(5);
+//	switch (var)
+//	case (1):
+
 }

@@ -11,7 +11,10 @@ enum class Error {
 	email_already_exists,
 	passport_already_exists,
 	INN_already_exists,
-	database_error
+	database_error,
+	insufficient_funds,
+	same_accounts,
+	acc_closed
 };
 
 struct User {

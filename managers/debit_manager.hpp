@@ -1,9 +1,12 @@
 #include "structures/structures.hpp"
 #include "database/database.hpp"
-#include<expected>
+#include <expected>
+#include "time_utils/time_utils.hpp"
 
+class Deposit_manager;
 
 class Debit_manager {
+	friend class Deposit_manager;
 public:
 
 	using StorageType = decltype(initStorage(""));
@@ -12,6 +15,7 @@ public:
 		:storage_(storage){}
 
 	~Debit_manager() = default;
+
 
 	std::vector<Debit> get_all_debit_acc(int64_t user_id) {
 		return(storage_.get_all<Debit>(sqlite_orm::where(sqlite_orm::c(&Debit::user_id_) == user_id)));
@@ -70,6 +74,19 @@ public:
 		}
 		external_guard.commit();
 		return first;
+	}
+
+	std::expected<void, Error> close_debit(int64_t id) {
+		Debit deb = storage_.get<Debit>(id);
+		if (deb.balance_ != 0) {
+			return std::unexpected(Error::non_zero_balance);
+		}
+		if (deb.end_timestamp_) {
+			return std::unexpected(Error::acc_closed);
+		}
+		deb.end_timestamp_ = time_utils::now_timestamp();
+		storage_.update(deb);
+		return {};
 	}
 
 private:

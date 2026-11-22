@@ -23,7 +23,6 @@ inline auto initStorage(const std::string& db_path) {
 			sqlite_orm::make_column("balance", &Debit::balance_),
 			sqlite_orm::make_column("start_timestamp", &Debit::start_timestamp_),
 			sqlite_orm::make_column("end_timestamp", &Debit::end_timestamp_),
-			sqlite_orm::make_column("is_active", &Debit::is_active_),
 			sqlite_orm::foreign_key(&Debit::user_id_).references(&User::user_id_)),
 		sqlite_orm::make_table("deposit_conditions",
 			sqlite_orm::make_column("condition_id", &Deposit_condition::condition_id_,
@@ -40,7 +39,6 @@ inline auto initStorage(const std::string& db_path) {
 			sqlite_orm::make_column("balance", &Deposit::balance_),
 			sqlite_orm::make_column("start_timestamp", &Deposit::start_timestamp_),
 			sqlite_orm::make_column("end_timestamp", &Deposit::end_timestamp_),
-			sqlite_orm::make_column("is_active", &Deposit::is_active_),
 			sqlite_orm::make_column("condition_id", &Deposit::condition_id_),
 			sqlite_orm::foreign_key(&Deposit::user_id_).references(&User::user_id_),
 			sqlite_orm::foreign_key(&Deposit::condition_id_).references(
@@ -61,7 +59,6 @@ inline auto initStorage(const std::string& db_path) {
 			sqlite_orm::make_column("balance", &Credit::balance_),
 			sqlite_orm::make_column("start_timestamp", &Credit::start_timestamp_),
 			sqlite_orm::make_column("end_timestamp", &Credit::end_timestamp_),
-			sqlite_orm::make_column("is_active", &Credit::is_active_),
 			sqlite_orm::make_column("condition_id", &Credit::condition_id_),
 			sqlite_orm::foreign_key(&Credit::user_id_).references(&User::user_id_),
 			sqlite_orm::foreign_key(&Credit::condition_id_).references(

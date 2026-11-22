@@ -3,15 +3,18 @@
 #include <limits>
 #include "managers/user_manager.hpp"
 #include "managers/debit_manager.hpp"
+#include "managers/deposit_manager.hpp"
 
 struct Managers {
 	using StorageType = decltype(initStorage(""));
 	Managers(StorageType& storage)
 		:user_m(storage)
 		,debit_m(storage)
+		,depos_m(storage)
 	{ }
 	User_manager user_m;
 	Debit_manager debit_m;
+	Deposit_manager depos_m;
 };
 
 void clear_buffer() {

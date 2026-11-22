@@ -14,7 +14,10 @@ enum class Error {
 	database_error,
 	insufficient_funds,
 	same_accounts,
-	acc_closed
+	acc_closed,
+	non_zero_balance,
+	condition_inactive,
+	amount_too_small
 };
 
 struct User {
@@ -46,9 +49,7 @@ struct Debit {
 	int64_t user_id_ = 0;
 	int64_t balance_ =0;//в копейках
 	int64_t start_timestamp_ =0;
-	//int64_t end_timestamp_ = 0;//счет открыт
 	std::optional<std::int64_t> end_timestamp_ =std::nullopt;
-	bool is_active_ = true;
 };
 
 struct Deposit_condition {
@@ -65,9 +66,7 @@ struct Deposit {
 	int64_t user_id_ = 0;
 	int64_t balance_=0;//в копейках
 	int64_t start_timestamp_=0;
-//	int64_t end_timestamp_ = 0;//cчет открыт
 	std::optional<int64_t> end_timestamp_ = std::nullopt;
-	bool is_active_ = true;
 	int condition_id_ =0;
 };
 
@@ -86,8 +85,6 @@ struct Credit {
 	int64_t user_id_ = 0;
 	int64_t balance_=0;//в копейках
 	int64_t start_timestamp_=0;
-//	int64_t end_timestamp_ = 0;
     std::optional<int64_t> end_timestamp_ = std::nullopt;
-	bool is_active_=true;
 	int condition_id_=0;
 };

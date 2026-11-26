@@ -4,6 +4,7 @@
 #include "managers/user_manager.hpp"
 #include "managers/debit_manager.hpp"
 #include "managers/deposit_manager.hpp"
+#include "time_utils/time_utils.hpp"
 
 struct Managers {
 	using StorageType = decltype(initStorage(""));
@@ -70,9 +71,8 @@ std::expected<int64_t, Error> sign_in(Managers& manager) {
 		return std::unexpected(result.error());
 	}
 	else {
-		std::cout << "Добро пожаловать, " << result->name_ << std::endl;;
+		std::cout << "Добро пожаловать, " << result->name_ << std::endl;
 	}
-	clear_buffer();
 	return result->user_id_;
 }
 
@@ -134,12 +134,12 @@ void show_main_menu() {
 
 void show_debit_acc_ui(Managers& managers, int64_t user_id) {
 	std::vector<Debit> result = managers.debit_m.get_all_debit_acc(user_id);
-	if (!result.empty()) {
-		std::cout << "Список Ваших дебетовых аккаунтов: " << std::endl;
+	if (result.empty()) {
+		std::cout << " У Вас пока нет дебетовых счетов  " << std::endl;
 		return;
 	}
 	else {
-		std::cout << " У Вас пока нет дебетовых счетов" << std::endl;
+		std::cout << "Список Ваших дебетовых счетов:" << std::endl;
 	}
 	for (size_t i = 0; i < result.size(); i++) {
 		std::cout << '\n';
@@ -153,11 +153,41 @@ void show_debit_acc_ui(Managers& managers, int64_t user_id) {
 	}
 }
 
+void show_deposit_acc_ui(Managers& managers, int64_t user_id) {
+	std::vector<Deposit> result = managers.depos_m.get_all_deposit_acc(user_id);
+	if (result.empty()) {
+		std::cout << " У Вас пока нет депозитных счетов  " << std::endl;
+		return;
+	}
+	else {
+		std::cout << "Список Ваших депозитных счетов:" << std::endl;
+	}
+	for (size_t i = 0; i < result.size(); i++) {
+		std::cout << '\n';
+		std::cout << i + 1 << std::endl;
+		std::cout << "id = " << result[i].id_ << std::endl;
+		std::cout << "Баланс: " << result[i].balance_ / 100 << " руб. " <<
+			result[i].balance_ % 100 << " коп." << std::endl;
+		std::cout << "Дата открытия: " << time_utils::format_timestamp(result[i].start_timestamp_)
+			<< std::endl;
+		if (result[i].end_timestamp_) {
+			std::cout << "[закрыт]" << std::endl;
+		}
+		else {
+			Deposit_condition cond = managers.depos_m.get_condition(result[i].condition_id_);
+			std::cout << "Условия по данному вкладу \"" << cond.name_condition_ 
+				<< "\":" << std::endl;
+			std::cout << "Срок: " << cond.duration_days_ << "дней" << std::endl;
+			std::cout << "Ставка: " << cond.rate_percent_ << "% годовых" << std::endl;
+			std::cout << "Минимальная сумма вклада: " << cond.min_amount_ / 100 << " руб. " << std::endl;
+		}
+	}
+}
 
-void run_main_menu() {
+/*void run_main_menu() {
 	clear_buffer();
 	int64_t var = get_variant(5);
-//	switch (var)
-//	case (1):
+	switch (var)
+	case (1):
 
-}
+}*/

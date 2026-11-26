@@ -12,7 +12,7 @@ namespace time_utils {
 		const auto duration = now.time_since_epoch();
 		return std::chrono::duration_cast<std::chrono::seconds>(duration).count();
 	}
-	inline std::string format_timastamp(int64_t ts) {
+	inline std::string format_timestamp(int64_t ts) {
 		//заворачиваем ts в std::chrono::seconds, чтобы библиотека понимала, что это секунды
 		//sys_seconds - псевдоним для time_point в системных часах
 		const std::chrono::sys_seconds tp{ std::chrono::seconds{ts} };

@@ -3,7 +3,7 @@
 #include "debit_manager.hpp"
 
 
-std::expected <int64_t, Error> Deposit_manager:: make_deposit(Debit_manager& debit_manager, int64_t user_id,
+std::expected <int64_t, Error> Deposit_manager:: open_deposit(Debit_manager& debit_manager, int64_t user_id,
 	int64_t debit_id, int64_t amount, int condition_id) {
 	if (amount <= 0) {
 		return std::unexpected(Error::amount_error);

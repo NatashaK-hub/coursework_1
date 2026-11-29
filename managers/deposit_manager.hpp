@@ -15,7 +15,7 @@ public:
 
 	~Deposit_manager() = default;
 
-	std::expected <int64_t, Error> make_deposit(
+	std::expected <int64_t, Error> open_deposit(
 		Debit_manager& debit_manager,
 		int64_t user_id,
 		int64_t debit_id,

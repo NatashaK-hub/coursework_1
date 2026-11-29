@@ -23,6 +23,7 @@ public:
 	int64_t get_balance( int64_t id) {
         return storage_.get<Debit>(id).balance_; //вернет баланс или бросит std::system_error
 	}
+	//создать счет функция
 
 	std::expected<int64_t, Error> top_up(int64_t id, int64_t amount);
 

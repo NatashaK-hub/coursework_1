@@ -7,6 +7,7 @@ enum class Error {
 	password_error,
 	user_not_found,
 	account_not_found,
+	active_acc_not_found,
 	amount_error,
 	email_already_exists,
 	passport_already_exists,
@@ -53,8 +54,8 @@ struct Debit {
 };
 
 struct Deposit_condition {
-	int condition_id_ =0;
-	int duration_days_ =0;
+	int64_t condition_id_ =0;
+	int64_t duration_days_ =0;
 	double rate_percent_=0;
 	int64_t min_amount_=0;//мин сумма вклада
 	std::string name_condition_;

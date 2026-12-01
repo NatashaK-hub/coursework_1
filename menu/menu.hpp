@@ -29,8 +29,8 @@ void show_auth_menu() {
 }
 
 //параметр count - максимальное число, которое можно ввести
-int get_variant(int64_t count) {
-	int variant = 0;
+int64_t get_variant(int64_t count) {
+	int64_t variant = 0;
 	bool is_valid = false;
 	while (!is_valid) {
 		std::cin >> variant;
@@ -43,6 +43,7 @@ int get_variant(int64_t count) {
 			std::cout << "Ошибка: такого пункта нет. Повторите ввод" << std::endl;
 		}
 		else {
+			clear_buffer();
 			is_valid = true;
 		}
 	} return variant;
@@ -145,6 +146,8 @@ void print_debits(const std::vector<Debit>& debits) {
 		std::cout << "id = " << debits[i].id_ << std::endl;
 		std::cout << "Баланс: " << debits[i].balance_ / 100 << " руб. "
 			<< debits[i].balance_ % 100 << " коп." << std::endl;
+		std::cout << "Дата открытия: " << time_utils::format_timestamp(debits[i].start_timestamp_)
+			<< std::endl;
 		if (debits[i].end_timestamp_) {
 			std::cout << "[закрыт]" << std::endl;
 		}
@@ -211,7 +214,7 @@ int64_t input_amount_kopecks() {
 	int64_t rubles = 0;
 	while (true) {
 		std::cin >> rubles;
-		if (std::cin.fail() || rubles <= 0 || rubles > 100'000'000) { // Ограничение до 100 млн руб.
+		if (std::cin.fail() || rubles > 100'000'000) { // Ограничение до 100 млн руб.
 			std::cin.clear();
 			clear_buffer();
 			std::cout << "Ошибка: введите корректную положительную сумму в рублях: ";
@@ -223,15 +226,218 @@ int64_t input_amount_kopecks() {
 	}
 }
 
-void open_deposit_ui(Managers& manager, int64_t user_id) {
-	// Отбираем только открытые дебетовые счета - можно сделать такую функцию в debit_manager
-	std::vector<Debit> all_debits = manager.debit_m.get_all_debit_acc(user_id);
-	std::vector<Debit> active_debits;
-	for (size_t i = 0; i< all_debits.size(); i++) {
-		if (all_debits[i].end_timestamp_) {
-			active_debits.push_back(all_debits[i]);
+
+void open_debit_ui(Managers& manager, int64_t user_id) {
+	int64_t id = manager.debit_m.open_debit(user_id);
+	std::cout << "Дебетовый счёт успешно открыт. Номер (id) счёта: " << id << std::endl;
+}
+
+void top_up_ui(Managers& manager, int64_t user_id) {
+	
+	std::vector<Debit> active_debits = manager.debit_m.get_active_debit_acc(user_id);
+	if (active_debits.empty()) {
+		std::cout << "У Вас нет открытых дебетовых счетов." << std::endl;
+		return;
+	}
+
+	print_debits(active_debits);
+	std::cout << "0. Отмена" << std::endl;
+	std::cout << "Выберите счёт для пополнения (введите порядковый номер): ";
+
+	int64_t choice = get_variant(static_cast<int64_t>(active_debits.size()));
+	if (choice == 0) {
+		return;
+	}
+	int64_t debit_id = active_debits[choice - 1].id_;
+	std::cout << "Введите сумму пополнения (в рублях): " << std::endl;
+	int64_t amount = input_amount_kopecks();
+	std::expected <int64_t, Error> result = manager.debit_m.top_up(debit_id, amount);
+	if (!result) {
+		switch (result.error()) {
+		case(Error::amount_error):
+			std::cout << "Ошибка: сумма должна быть положительной " << std::endl;
+			break;
+		default:
+			std::cout << "Операция не выполнена (счёт недоступен или закрыт)" << std::endl;
+			break;
 		}
 	}
+	else {
+		std::cout << "Пополнение успешно выполнено. Текущий баланс: " << *result / 100 << " руб. " <<
+			*result % 100 << " коп." << std::endl;
+	}
+}
+
+void withdraw_ui(Managers& manager, int64_t user_id) {
+	std::vector<Debit> active_debits = manager.debit_m.get_active_debit_acc(user_id);
+	if (active_debits.empty()) {
+		std::cout << "У Вас нет открытых дебетовых счетов." << std::endl;
+		return;
+	}
+
+	print_debits(active_debits);
+	std::cout << "0. Отмена" << std::endl;
+	std::cout << "Выберите счёт для снятия средств (введите порядковый номер): ";
+
+	int64_t choice = get_variant(static_cast<int64_t>(active_debits.size()));
+	if (choice == 0) {
+		return;
+	}
+	int64_t debit_id = active_debits[choice - 1].id_;
+	std::cout << "Введите сумму, которую хотите снять (в рублях): " << std::endl;
+	int64_t amount = input_amount_kopecks();
+	std::expected <int64_t, Error> result = manager.debit_m.withdraw(debit_id, amount);
+	if (!result) {
+		switch (result.error()) {
+		case(Error::amount_error):
+			std::cout << "Ошибка: сумма должна быть положительной " << std::endl;
+			break;
+		case(Error::insufficient_funds):
+			std::cout << "Ошибка: недостаточно средств" << std::endl;
+			break;
+		default:
+			std::cout << "Операция не выполнена (счёт недоступен или закрыт)" << std::endl;
+			break;
+		}
+	}
+	else {
+		std::cout << " Снятие средств успешно выполнено.Текущий баланс: " << *result / 100 << 
+			" руб. " << *result % 100 << " коп." << std::endl;
+	}
+}
+
+void transfer_ui(Managers& manager, int64_t user_id) {
+	//счёт для снятия
+	std::vector<Debit> active_debits = manager.debit_m.get_active_debit_acc(user_id);
+	if (active_debits.empty()) {
+		std::cout << "У Вас нет открытых дебетовых счетов." << std::endl;
+		return;
+	}
+
+	print_debits(active_debits);
+	std::cout << "0. Отмена" << std::endl;
+	std::cout << "Выберите счет, с которого хотите перевести средства (введите порядковый номер): ";
+
+	int64_t choice = get_variant(static_cast<int64_t>(active_debits.size()));
+	if (choice == 0) {
+		return;
+	}
+
+	int64_t id_from = active_debits[choice - 1].id_;
+
+	std::cout << "\nКуда перевести средства?" << std::endl;
+	std::cout << "1. Между своими счетами" << std::endl;
+	std::cout << "2. Другому клиенту по email" << std::endl;
+	std::cout << "0. Отмена" << std::endl;
+	std::cout << "Выберите пункт: ";
+	int64_t mode = get_variant(2);
+	if (mode == 0) {
+		return;
+	}
+
+	std::expected<int64_t, Error> result = 0;
+
+	if (mode == 1) {
+		// Проверка: если счёт всего один, между своими перевести нельзя
+		if (active_debits.size() < 2) {
+			std::cout << "У Вас только один открытый счёт. Перевод между своими счетами невозможен." << std::endl;
+			return;
+		}
+
+		print_debits(active_debits);
+		std::cout << "0. Отмена" << std::endl;
+		std::cout << "Выберите счёт зачисления (порядковый номер): ";
+		int64_t choice_to = get_variant(static_cast<int64_t>(active_debits.size()));
+		if (choice_to == 0) {
+			return;
+		}
+		int64_t id_to = active_debits[choice_to - 1].id_;
+
+		std::cout << "Введите сумму перевода (в рублях): ";
+		int64_t amount = input_amount_kopecks();
+		result = manager.debit_m.transfer(id_from, id_to, amount);
+	}
+	else {
+		//перевод другому клиенту по email
+		std::cout << "Введите email клиента, которому хотите перевести " << std::endl;
+		std::string email;
+		std::cin >> email;
+		clear_buffer();
+		std::cout << "Введите сумму перевода (в рублях): " << std::endl;
+		int64_t amount = input_amount_kopecks();
+		result = manager.debit_m.transfer(id_from, email, amount);
+	}
+	if (!result) {
+		switch (result.error()) {
+		case(Error::amount_error):
+			std::cout << "Ошибка: сумма должна быть положительной " << std::endl;
+			break;
+		case(Error::insufficient_funds):
+			std::cout << "Ошибка: недостаточно средств " << std::endl;
+			break;
+		case(Error::user_not_found):
+			std::cout << "Ошибка: отсутствует получатель с данным email " << std::endl;
+			break;
+		case(Error::active_acc_not_found):
+			std::cout << "Ошибка: у получателя с данным email нет активного дебетового счета "
+				<< std::endl;
+			break;
+		case(Error::same_accounts):
+			std::cout << "Нельзя перевести средства на этот же самый счет " << std::endl;
+			break;
+		default:
+			std::cout << "Операция не выполнена (счёт недоступен или закрыт)" << std::endl;
+			break;
+		}
+	}
+	else {
+		std::cout << "Перевод успешно выполнен. Текущий баланс: " << *result / 100 << " руб. " <<
+			*result % 100 << " коп." << std::endl;
+	}
+}
+
+void close_debit_ui(Managers& manager, int64_t user_id) {
+	std::vector<Debit> active_debits = manager.debit_m.get_active_debit_acc(user_id);
+	if (active_debits.empty()) {
+		std::cout << "У Вас нет открытых дебетовых счетов." << std::endl;
+		return;
+	}
+
+	print_debits(active_debits);
+	std::cout << "0. Отмена" << std::endl;
+	std::cout << "Выберите счёт для закрытия (введите порядковый номер): ";
+
+	int64_t choice = get_variant(static_cast<int64_t>(active_debits.size()));
+	if (choice == 0) {
+		return;
+	}
+
+	int64_t debit_id = active_debits[choice - 1].id_;
+	std::expected<void, Error> res = manager.debit_m.close_debit(debit_id);
+
+	if (!res) {
+		switch (res.error()) {
+		case Error::non_zero_balance:
+			std::cout << "Ошибка: невозможно закрыть счёт с ненулевым балансом. Сначала снимите или переведите средства." << std::endl;
+			break;
+		case Error::acc_closed:
+			std::cout << "Ошибка: этот счёт уже закрыт." << std::endl;
+			break;
+		default:
+			std::cout << "Не удалось закрыть счёт." << std::endl;
+			break;
+		}
+		return;
+	}
+
+	std::cout << "Дебетовый счёт (id = " << debit_id << ") успешно закрыт." << std::endl;
+}
+
+
+void open_deposit_ui(Managers& manager, int64_t user_id) {
+	// Отбираем только открытые дебетовые счета - можно сделать такую функцию в debit_manager
+
+	std::vector<Debit> active_debits = manager.debit_m.get_active_debit_acc(user_id);
 
 	if (active_debits.empty()) {
 		std::cout << "У Вас нет открытых дебетовых счетов. Сначала откройте дебетовый счет" << std::endl;
@@ -299,6 +505,7 @@ void open_deposit_ui(Managers& manager, int64_t user_id) {
 
 	std::cout << "Вклад успешно открыт! Номер (id) вклада: " << *result << std::endl;
 }
+
 
 
 void run_main_menu(Managers& manager, int64_t user_id) {

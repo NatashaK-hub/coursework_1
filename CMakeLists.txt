@@ -13,7 +13,7 @@ add_compile_definitions(SQLITE_ORM_OPTIONAL_SUPPORTED)
 add_subdirectory(managers)
 
 # Создаем исполняемый файл (менеджеры убрали отсюда, теперь они подключаются как библиотека)
-add_executable(tests tests.cpp sqlite3.c)
+add_executable(tests tests.cpp sqlite3.c "menu/menu.cpp")
 
 # Прилинковываем библиотеку managers к исполняемому файлу tests
 target_link_libraries(tests PRIVATE managers)

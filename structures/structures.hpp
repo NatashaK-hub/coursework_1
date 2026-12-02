@@ -70,22 +70,3 @@ struct Deposit {
 	std::optional<int64_t> end_timestamp_ = std::nullopt;
 	int condition_id_ =0;
 };
-
-struct Credit_condition {
-	int condition_id_=0;
-	int64_t limit_=0;
-	double rate_percent_=0;
-	int64_t monthly_pay_=0;
-	double commission_percent=0;//комиссия
-	std::string name_condition_;
-	bool is_active_ = true;
-};
-
-struct Credit {
-	int64_t id_=0;
-	int64_t user_id_ = 0;
-	int64_t balance_=0;//в копейках
-	int64_t start_timestamp_=0;
-    std::optional<int64_t> end_timestamp_ = std::nullopt;
-	int condition_id_=0;
-};

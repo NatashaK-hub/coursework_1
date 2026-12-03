@@ -6,17 +6,18 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Глобальное определение для sqlite_orm (чтобы действовало и на managers, и на tests)
+# Глобальное определение для sqlite_orm (чтобы действовало на весь проект)
 add_compile_definitions(SQLITE_ORM_OPTIONAL_SUPPORTED)
 
-# Подключаем папку с менеджерами
+# Подключаем вложенные папки
 add_subdirectory(managers)
+add_subdirectory(menu)
 
-# Создаем исполняемый файл (менеджеры убрали отсюда, теперь они подключаются как библиотека)
-add_executable(tests tests.cpp sqlite3.c "menu/menu.cpp")
+# ВЕРНУЛИ СТРОКУ: Создаем исполняемый файл
+add_executable(tests tests.cpp sqlite3.c)
 
-# Прилинковываем библиотеку managers к исполняемому файлу tests
-target_link_libraries(tests PRIVATE managers)
+# Прилинковываем обе библиотеки к исполняемому файлу tests
+target_link_libraries(tests PRIVATE managers menu)
 
 # --- НАСТРОЙКИ КОМПИЛЯТОРА И СВОЙСТВ ФАЙЛОВ ---
 if(MSVC)

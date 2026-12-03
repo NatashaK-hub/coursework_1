@@ -18,10 +18,7 @@ std::expected<int64_t, Error> User_manager:: sign_up_database(const User& user_1
 				return std::unexpected(Error::passport_already_exists);
 			}
 		}
-		return std::unexpected(Error::database_error);
-	}
-	catch (...) {
-		return std::unexpected(Error::database_error);
+		throw;
 	}
 }
 

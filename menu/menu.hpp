@@ -53,5 +53,5 @@ void open_deposit_ui(Managers& manager, int64_t user_id);
 
 
 int64_t run_auth_menu(Managers& manager);
-void run_main_menu(Managers& manager, int64_t user_id);
+void run_main_menu(Managers& manager);
 

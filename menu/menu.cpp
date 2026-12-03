@@ -4,18 +4,6 @@
 #include <limits>
 #include "time_utils/time_utils.hpp"
 
-struct Managers {
-	using StorageType = decltype(initStorage(""));
-	Managers(StorageType& storage)
-		:user_m(storage)
-		, debit_m(storage)
-		, depos_m(storage)
-	{
-	}
-	User_manager user_m;
-	Debit_manager debit_m;
-	Deposit_manager depos_m;
-};
 
 void clear_buffer() {
 	std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
@@ -113,30 +101,12 @@ std::expected<int64_t, Error> sign_up_ui(Managers& manager) {
 		case Error::passport_already_exists:
 			std::cout << "Пользователь с такими паспортными данными уже существует" << std::endl;
 			break;
-		case Error::database_error:
-			std::cout << "Системная ошибка. Повторите попытку позже" << std::endl;
-			break;
 		}
 		return std::unexpected(us_id.error());
 	}
 	std::cout << "Регистрация прошла успешно" << std::endl;
 	std::cout << "Добро пожаловать, " << name << std::endl;
 	return us_id;
-}
-
-void show_main_menu() {
-	std::cout << "\n=== ГЛАВНОЕ МЕНЮ ===" << std::endl;
-	std::cout << "1. Мои счета и вклады (обзор)" << std::endl;
-	std::cout << "\n--- Дебетовые счета ---" << std::endl;
-	std::cout << "2. Открыть дебетовый счет" << std::endl;
-	std::cout << "3. Пополнить счет" << std::endl;
-	std::cout << "4. Снять наличные" << std::endl;
-	std::cout << "5. Перевести деньги" << std::endl;
-	std::cout << "6. Закрыть дебетовый счет" << std::endl;
-	std::cout << "\n--- Вклады (Депозиты) ---" << std::endl;
-	std::cout << "7. Посмотреть тарифы и открыть вклад" << std::endl;
-	std::cout << "\n0. Выйти из аккаунта" << std::endl;
-	std::cout << "Выберите пункт: ";
 }
 
 void print_debits(const std::vector<Debit>& debits) {
@@ -525,31 +495,68 @@ int64_t run_auth_menu(Managers& manager) {
 	return (*result);
 }
 
-void run_main_menu(Managers& manager) {
-	int64_t user_id = run_auth_menu(manager);
-	clear_buffer();
-	int64_t var = get_variant(5);
-	switch (var) {
-	case (1):
-		show_debit_acc_ui(manager, user_id);
-		show_deposit_acc_ui(manager, user_id);
-		break;
-	case (2):
-		show_debit_acc_ui(manager, user_id);
-		//дописать
-		break;
-	case (3):
-		show_deposit_acc_ui(manager, user_id);
-		//дописать
-		break;
-	case (4):
-		//дописать
-		break;
-	case (5):
-		show_auth_menu();
-		//дописать
-		break;
-	}
+void show_main_menu() {
+	std::cout << "\n=== ГЛАВНОЕ МЕНЮ ===" << std::endl;
+	std::cout << "1. Мои счета и вклады (обзор)" << std::endl;
+	std::cout << "\n--- Дебетовые счета ---" << std::endl;
+	std::cout << "2. Открыть дебетовый счет" << std::endl;
+	std::cout << "3. Пополнить счет" << std::endl;
+	std::cout << "4. Снять наличные" << std::endl;
+	std::cout << "5. Перевести деньги" << std::endl;
+	std::cout << "6. Закрыть дебетовый счет" << std::endl;
+	std::cout << "\n--- Вклады (Депозиты) ---" << std::endl;
+	std::cout << "7. Посмотреть тарифы и открыть вклад" << std::endl;
+	std::cout << "\n0. Выйти из аккаунта" << std::endl;
+	std::cout << "Выберите пункт: ";
+}
 
+void run_main_menu(Managers& manager) {
+	bool is_authorized = false;
+	int64_t user_id = 0;
+	while (true) {
+		try {
+			if (!is_authorized) {
+				user_id = run_auth_menu(manager);
+				is_authorized = true;
+			}
+			show_main_menu();
+			int64_t var = get_variant(7);
+			switch (var) {
+			case (0):
+				is_authorized = false;
+				break;
+			case (1):
+				show_debit_acc_ui(manager, user_id);
+				show_deposit_acc_ui(manager, user_id);
+				break;
+			case (2):
+				open_debit_ui(manager, user_id);
+				break;
+			case (3):
+				top_up_ui(manager, user_id);
+				break;
+			case (4):
+				withdraw_ui(manager, user_id);
+				break;
+			case (5):
+				transfer_ui(manager, user_id);
+				break;
+			case (6):
+				close_debit_ui(manager, user_id);
+				break;
+			case (7):
+				open_deposit_ui(manager, user_id);
+				break;
+			default:
+				return;
+			}
+		}
+		catch (const std::exception& e) {
+			std::cout << "Сбой в работе (" << e.what() << "). Попробуйте позже" << std::endl;
+		}
+		catch (...) {
+			std::cout << "Неизвестный сбой в работе. Попробуйте позже" << std::endl;
+		}
+	}
 }
 

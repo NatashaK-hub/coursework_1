@@ -5,7 +5,6 @@
 #include "database.hpp" // Подключаем наш файл с таблицами базы данных
 #include "managers/user_manager.hpp"
 #include "menu/menu.hpp"
-#include <windows.h>
 
 int main() {
     // Настройка корректного отображения русского языка в консоли
@@ -19,24 +18,9 @@ int main() {
     storage.sync_schema();
 
     std::cout << "[СИСТЕМА] База данных успешно подключена и обновлена при старте!" << std::endl;
-
+    init_default_conditions(storage);
     Managers manager(storage);
 
-    show_auth_menu();
-    int var = get_variant(2);
-    if (var) {
-       switch (var) {
-       case (1):
-           sign_up_ui(manager);
-           break;
-       case (2):
-           sign_in(manager);
-           break;
-       }
-    }
-
-    // 3. Сюда позже добавим вызов главного меню:
-    // runMainMenu(storage);
-
+    run_main_menu(manager);
     return 0;
 }

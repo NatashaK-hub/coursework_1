@@ -1,7 +1,9 @@
 #include "user_manager.hpp"
+#include "security/security.hpp"
 
-std::expected<int64_t, Error> User_manager:: sign_up_database(const User& user_1) {
+std::expected<int64_t, Error> User_manager:: sign_up_database(User user_1) {
 	try {
+		user_1.password_ = security::hash_password(user_1.password_);
 		int64_t user_id = storage_.insert(user_1);
 		return user_id;
 	}
@@ -29,7 +31,7 @@ std::expected<User, Error> User_manager::get_user(const std::string& email, cons
 	if (user.size() == 0) {
 		return std::unexpected(Error::user_not_found);
 	}
-	if (password != user[0].password_) {
+	if (!security::verify_password(password, user[0].password_)){
 		return std::unexpected(Error::password_error);
 	}
 	return user[0];

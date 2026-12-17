@@ -3,7 +3,7 @@
 #include<sqlite_orm.h>
 #include "structures.hpp"
 
-inline auto initStorage(const std::string& db_path) {
+inline auto init_storage(const std::string& db_path) {
 	return sqlite_orm::make_storage(db_path,
 		sqlite_orm::make_table("users",
 			sqlite_orm::make_column("user_id", &User::user_id_,

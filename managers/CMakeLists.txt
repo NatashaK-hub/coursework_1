@@ -6,6 +6,7 @@ add_library(managers
     user_manager.cpp 
     user_manager.hpp)
 
+### список поиска компилятора 
 target_include_directories(managers PUBLIC 
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_SOURCE_DIR}

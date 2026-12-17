@@ -176,7 +176,6 @@ void show_condition_ui(const std::vector<Deposit_condition>& conds) {//вернет ко
 		std::cout << "Ставка: " << conds[i].rate_percent_ << "% годовых" << std::endl;
 		std::cout << "Минимальная сумма вклада: " << conds[i].min_amount_ / 100 << " руб. " << std::endl;
 	}
-	std::cout << " 0. Отмена" << std::endl;
 }
 
 // Вспомогательная функция для безопасного ввода суммы в рублях и перевода в копейки

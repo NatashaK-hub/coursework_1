@@ -8,9 +8,9 @@ class Debit_manager;
 //Бизнес-логика классов и их условий
 class Deposit_manager {
 public:
-	using StorageType = decltype(initStorage(""));
+	using storage_type = decltype(init_storage(""));
 
-	Deposit_manager(StorageType& storage)
+	Deposit_manager(storage_type& storage)
 		:storage_(storage){ }
 
 	~Deposit_manager() = default;
@@ -32,5 +32,5 @@ public:
 	std::vector<Deposit_condition> get_all_condition();
 
 private:
-	StorageType& storage_;
+	storage_type& storage_;
 };

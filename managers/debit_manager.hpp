@@ -9,9 +9,9 @@ class Debit_manager {
 	friend class Deposit_manager;
 public:
 
-	using StorageType = decltype(initStorage(""));
+	using storage_type = decltype(init_storage(""));
 
-	Debit_manager(StorageType& storage)
+	Debit_manager(storage_type& storage)
 		:storage_(storage){}
 
 	~Debit_manager() = default;
@@ -41,7 +41,7 @@ public:
 	std::expected<void, Error> close_debit(int64_t id);
 
 private:
-	 StorageType& storage_;
+	 storage_type& storage_;
 
 	 std::expected<int64_t, Error> top_up_private(int64_t id, int64_t amount);
 

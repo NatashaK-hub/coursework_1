@@ -4,8 +4,8 @@
 #include "managers/deposit_manager.hpp"
 
 struct Managers {
-	using StorageType = decltype(initStorage(""));
-	Managers(StorageType& storage)
+	using storage_type = decltype(init_storage(""));
+	Managers(storage_type& storage)
 		:user_m(storage)
 		,debit_m(storage)
 		,depos_m(storage)
